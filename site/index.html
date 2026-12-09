@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dona Jojo Kids | Vestidos infantis para festas, daminhas e formaturas</title>
+<meta name="description" content="Vestidos infantis de festa, daminhas, formaturas e temáticos, além de calçados, conjuntos e acessórios. Compre na Dona Jojo Kids.">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div class="faixa-topo">✨ Vestidos para festas, daminhas e formaturas • Envio para todo o Brasil</div>
+<header class="topo">
+  <div class="topo-in">
+    <button class="btn-menu" aria-label="Abrir menu" data-acao="menu">☰</button>
+    <a href="#/" class="marca"><img src="img/logo.png" alt="Dona Jojo Kids"></a>
+    <form class="busca" data-busca>
+      <input type="search" name="q" placeholder="Buscar vestidos, sapatinhos, tiaras…" aria-label="Buscar produtos">
+      <button aria-label="Buscar">🔍</button>
+    </form>
+    <button class="btn-sacola" data-acao="sacola" aria-label="Abrir sacola">
+      <span class="ico">👜</span><span class="qtd" data-qtd-sacola>0</span>
+    </button>
+  </div>
+  <nav class="menu" data-menu></nav>
+</header>
+
+<main id="app" aria-live="polite"><div class="carregando">Carregando a loja…</div></main>
+
+<footer class="rodape">
+  <div class="rodape-in">
+    <img src="img/logo.png" alt="Dona Jojo Kids" class="rodape-logo">
+    <div>
+      <h4>Atendimento</h4>
+      <p data-contato>Pedidos e dúvidas pelo WhatsApp.</p>
+    </div>
+    <div>
+      <h4>Comprando aqui</h4>
+      <p>Escolha o tamanho pela tabela de medidas nas fotos, e não pela idade. O frete é combinado ao finalizar o pedido.</p>
+    </div>
+  </div>
+  <p class="copy">© <span data-ano></span> Dona Jojo Kids</p>
+</footer>
+
+<aside class="sacola" data-sacola aria-hidden="true">
+  <div class="sacola-topo"><h3>Sua sacola</h3><button data-acao="fechar-sacola" aria-label="Fechar">✕</button></div>
+  <div class="sacola-itens" data-sacola-itens></div>
+  <div class="sacola-rodape" data-sacola-rodape></div>
+</aside>
+<div class="veu" data-veu></div>
+<div class="aviso" data-aviso role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
