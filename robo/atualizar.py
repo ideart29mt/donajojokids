@@ -57,8 +57,8 @@ def bonito(nome: str) -> str:
     return " ".join(p if (i and p in pequenas) else p[:1].upper() + p[1:] for i, p in enumerate(pal))
 
 
-def miniatura(url: str, tam: int = 300) -> str:
-    """O CDN do fornecedor serve versões menores com prefixo de tamanho (90_, 180_, 300_...)."""
+def miniatura(url: str, tam: int = 180) -> str:
+    """O CDN do fornecedor só serve versões menores com prefixo 180_ (450px) e 90_ (300px)."""
     if url.startswith(IMG_PREFIXO):
         return IMG_PREFIXO + f"{tam}_" + url[len(IMG_PREFIXO):]
     return url
