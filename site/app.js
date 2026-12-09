@@ -85,6 +85,8 @@
   const destaque = () => st.loja.categoria_destaque || "vestidos";
   const filhas = (s) => [...st.cats.values()].filter((c) => c.pai === s && c.q > 0).sort((a, b) => b.q - a.q);
   const daCat = (s) => st.cat.produtos.filter((p) => p.c.includes(s));
+  // só vestidos de verdade (o fornecedor também põe faixas, saiotes e acessórios na categoria)
+  const ehVestido = (p) => /vestido/i.test(p.n) && !/faixa|saiote|an[aá]gua|tiara|la[cç]o\b|cinto|bolsa|coroa/i.test(p.n);
   const nomeCat = (s) => (st.cats.get(s) || {}).n || s;
 
   function card(p) {
@@ -110,13 +112,13 @@
   // ------------------------------------------------------------- páginas
   function paginaInicio() {
     const d = destaque();
-    const vest = daCat(d).filter((p) => p.q > 0);
+    const vest = daCat(d).filter((p) => p.q > 0 && ehVestido(p));
     const melhores = vest.slice().sort((a, b) => b.q - a.q);
     const fotosHero = melhores.slice(0, 3);
     const subs = filhas(d);
     const outras = [...st.cats.values()].filter((c) => !c.pai && c.s !== d && c.q > 0).sort((a, b) => b.q - a.q);
-    const capa = (s) => { const p = daCat(s).find((x) => x.q > 0) || daCat(s)[0]; return p ? p.i : ""; };
-    const promos = st.cat.produtos.filter((p) => p.pd && p.q > 0 && p.c.includes(d)).slice(0, 16);
+    const capa = (s) => { const l = daCat(s); const p = l.find((x) => x.q > 0 && ehVestido(x)) || l.find((x) => x.q > 0) || l[0]; return p ? p.i : ""; };
+    const promos = vest.filter((p) => p.pd).slice(0, 16);
     const novos = vest.slice().sort((a, b) => b.ord - a.ord).slice(0, 16);
 
     app.innerHTML = `
