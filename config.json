@@ -1,0 +1,9 @@
+{
+  "nome_loja": "Dona Jojo Kids",
+  "multiplicador": 2,
+  "taxa_por_pedido": 3.30,
+  "whatsapp_pedidos": "",
+  "categoria_destaque": "vestidos",
+  "excluir_produtos_regex": "produto de teste",
+  "acessos_simultaneos": 4
+}
