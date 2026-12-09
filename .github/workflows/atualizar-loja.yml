@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       modo:
-        description: "rapido ou completo"
+        description: "rapido, completo ou publicar"
         default: "completo"
   push:
     branches: [main]
@@ -45,14 +45,23 @@ jobs:
         id: modo
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then M="${{ github.event.inputs.modo }}";
+          elif [ "${{ github.event_name }}" = "push" ] && [ -f dados_internos/catalogo.json ]; then M=publicar;
           elif [ "${{ github.event.schedule }}" = "41 7 * * *" ] || [ ! -f dados_internos/catalogo.json ]; then M=completo;
           else M=rapido; fi
           echo "modo=$M" >> "$GITHUB_OUTPUT"
 
       - name: Sincronizar com o fornecedor
+        id: sync
+        timeout-minutes: 50
+        continue-on-error: true
         run: python -u robo/atualizar.py ${{ steps.modo.outputs.modo }}
 
+      - name: Fornecedor falhou - publicar com os dados anteriores
+        if: steps.sync.outcome != 'success'
+        run: python -u robo/atualizar.py publicar
+
       - name: Guardar estado
+        if: steps.sync.outcome == 'success' && steps.modo.outputs.modo != 'publicar'
         uses: actions/cache/save@v4
         with:
           path: dados_internos
