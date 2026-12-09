@@ -8,45 +8,81 @@
 <link rel="icon" href="img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<div class="faixa-topo">✨ Vestidos para festas, daminhas e formaturas • Envio para todo o Brasil</div>
+<div class="avisos">
+  <span>ENVIO PARA TODO O BRASIL</span><i></i>
+  <span>+1.000 VESTIDOS COM PRONTA ENTREGA</span><i></i>
+  <span>ATENDIMENTO PELO WHATSAPP</span>
+</div>
+
 <header class="topo">
   <div class="topo-in">
-    <button class="btn-menu" aria-label="Abrir menu" data-acao="menu">☰</button>
-    <a href="#/" class="marca"><img src="img/logo.png" alt="Dona Jojo Kids"></a>
-    <form class="busca" data-busca>
-      <input type="search" name="q" placeholder="Buscar vestidos, sapatinhos, tiaras…" aria-label="Buscar produtos">
-      <button aria-label="Buscar">🔍</button>
-    </form>
-    <button class="btn-sacola" data-acao="sacola" aria-label="Abrir sacola">
-      <span class="ico">👜</span><span class="qtd" data-qtd-sacola>0</span>
+    <button class="ico-btn btn-menu" data-acao="menu" aria-label="Abrir menu">
+      <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
+    <a href="#/" class="marca"><img src="img/logo.png" alt="Dona Jojo Kids"></a>
+    <form class="busca" data-busca role="search">
+      <input type="search" name="q" placeholder="Pesquisar" aria-label="Pesquisar produtos">
+      <button aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+    </form>
+    <nav class="icones">
+      <a href="#/favoritos" class="ico-btn" aria-label="Favoritos">
+        <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.2 3.2 4.5 6.8 4.5c2 0 3.4 1.1 5.2 3 1.8-1.9 3.2-3 5.2-3 3.6 0 5.6 3.7 4 6.9C19 15.6 12 20 12 20z"/></svg>
+        <span class="qtd" data-qtd-fav hidden>0</span>
+      </a>
+      <button class="ico-btn" data-acao="sacola" aria-label="Abrir sacola">
+        <svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+        <span class="qtd" data-qtd-sacola>0</span>
+      </button>
+    </nav>
   </div>
   <nav class="menu" data-menu></nav>
 </header>
 
 <main id="app" aria-live="polite"><div class="carregando">Carregando a loja…</div></main>
 
+<section class="faixa-insta">
+  <div class="cont">
+    <h3>FALE COM A GENTE NO WHATSAPP</h3>
+    <p>Tire dúvidas sobre tamanhos, prazos e frete com a nossa equipe.</p>
+    <a class="btn-borda" data-link-zap href="#" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+  </div>
+</section>
+
 <footer class="rodape">
   <div class="rodape-in">
-    <img src="img/logo.png" alt="Dona Jojo Kids" class="rodape-logo">
-    <div>
-      <h4>Atendimento</h4>
-      <p data-contato>Pedidos e dúvidas pelo WhatsApp.</p>
+    <div class="col-logo">
+      <img src="img/logo.png" alt="Dona Jojo Kids">
+      <p>Vestidos infantis para festas, daminhas, batizados e formaturas.</p>
     </div>
     <div>
-      <h4>Comprando aqui</h4>
-      <p>Escolha o tamanho pela tabela de medidas nas fotos, e não pela idade. O frete é combinado ao finalizar o pedido.</p>
+      <h4>CATEGORIAS</h4>
+      <ul data-rodape-cats></ul>
+    </div>
+    <div>
+      <h4>ATENDIMENTO</h4>
+      <ul>
+        <li><a href="#/como-comprar">Como comprar</a></li>
+        <li><a href="#/c/vestidos">Tabela de medidas (nas fotos de cada produto)</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>CONTATO</h4>
+      <ul><li data-contato>WhatsApp</li></ul>
     </div>
   </div>
-  <p class="copy">© <span data-ano></span> Dona Jojo Kids</p>
+  <div class="rodape-base">Dona Jojo Kids © <span data-ano></span>. Todos os direitos reservados.</div>
 </footer>
 
+<a class="zap-flutuante" data-link-zap href="#" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
+  <svg viewBox="0 0 32 32"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-1-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.7 5 2.1.9 3 1 4 .8.7-.1 1.9-.8 2.2-1.5.3-.7.3-1.3.2-1.5l-.8-.4z"/></svg>
+</a>
+
 <aside class="sacola" data-sacola aria-hidden="true">
-  <div class="sacola-topo"><h3>Sua sacola</h3><button data-acao="fechar-sacola" aria-label="Fechar">✕</button></div>
+  <div class="sacola-topo"><h3>Carrinho</h3><button data-acao="fechar-sacola" aria-label="Fechar">✕</button></div>
   <div class="sacola-itens" data-sacola-itens></div>
   <div class="sacola-rodape" data-sacola-rodape></div>
 </aside>
