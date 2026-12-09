@@ -22,12 +22,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  atualizar:
+  gerar:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    environment:
-      name: github-pages
-      url: ${{ steps.publicar.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -53,13 +50,13 @@ jobs:
           echo "modo=$M" >> "$GITHUB_OUTPUT"
 
       - name: Sincronizar com o fornecedor
-        run: python robo/atualizar.py ${{ steps.modo.outputs.modo }}
+        run: python -u robo/atualizar.py ${{ steps.modo.outputs.modo }}
 
       - name: Guardar estado
         uses: actions/cache/save@v4
         with:
           path: dados_internos
-          key: estado-${{ github.run_id }}
+          key: estado-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Relatórios (auditoria e mudanças)
         uses: actions/upload-artifact@v4
@@ -74,5 +71,20 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
+  publicar:
+    needs: gerar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
       - id: publicar
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Tentar de novo se o GitHub falhar
+        if: steps.publicar.outcome == 'failure'
+        run: sleep 30
+      - id: publicar2
+        if: steps.publicar.outcome == 'failure'
         uses: actions/deploy-pages@v4
