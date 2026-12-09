@@ -1,0 +1,78 @@
+name: Atualizar loja
+
+on:
+  schedule:
+    - cron: "23 * * * *"   # de hora em hora: estoque, preços e produtos novos
+    - cron: "41 7 * * *"   # 1x por dia (04:41 em Cuiabá): varredura completa
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "rapido ou completo"
+        default: "completo"
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: atualizar-loja
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: Recuperar estado anterior
+        uses: actions/cache/restore@v4
+        with:
+          path: dados_internos
+          key: estado-${{ github.run_id }}
+          restore-keys: estado-
+
+      - name: Definir modo
+        id: modo
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then M="${{ github.event.inputs.modo }}";
+          elif [ "${{ github.event.schedule }}" = "41 7 * * *" ] || [ ! -f dados_internos/catalogo.json ]; then M=completo;
+          else M=rapido; fi
+          echo "modo=$M" >> "$GITHUB_OUTPUT"
+
+      - name: Sincronizar com o fornecedor
+        run: python robo/atualizar.py ${{ steps.modo.outputs.modo }}
+
+      - name: Guardar estado
+        uses: actions/cache/save@v4
+        with:
+          path: dados_internos
+          key: estado-${{ github.run_id }}
+
+      - name: Relatórios (auditoria e mudanças)
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios
+          path: |
+            dados_internos/relatorio.csv
+            dados_internos/mudancas.csv
+          retention-days: 14
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: publicar
+        uses: actions/deploy-pages@v4
