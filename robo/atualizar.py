@@ -420,12 +420,17 @@ def main():
     forn = Fornecedor(workers=int(os.environ.get("WORKERS", CONFIG.get("acessos_simultaneos", 4))))
     est = carrega_estado()
     mud = Mudancas()
-    if modo == "completo":
+    if modo == "publicar":
+        if not est["produtos"]:
+            raise SystemExit("Sem dados salvos para publicar; rode o modo completo.")
+        print("Só republicando a loja com os dados salvos.")
+    elif modo == "completo":
         modo_completo(forn, est, mud)
     else:
         modo_rapido(forn, est, mud)
-    est["atualizado"] = agora()
-    salva_estado(est)
+    if modo != "publicar":
+        est["atualizado"] = agora()
+        salva_estado(est)
     indice, pendentes = publica(est)
     relatorio(est, pendentes)
     mud.grava()
