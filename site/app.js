@@ -53,7 +53,7 @@
           <div class="t">${brl(i.p)}</div><button class="rm" data-rm="${k}">remover</button></div>
         <div class="qtd-box"><button data-q="${k}:-1" aria-label="Menos">−</button><span>${i.q}</span><button data-q="${k}:1" aria-label="Mais">+</button></div>
       </div>`).join("");
-    const zap = (st.loja.whatsapp_pedidos || "").replace(/\D/g, "");
+    const zap = numeroZap();
     if (etapa === "itens") {
       rod.innerHTML = `<div class="linha-total"><span>Subtotal</span><span>${brl(sacola.total())}</span></div>
         <p class="nota">O frete é calculado e combinado ao finalizar o pedido.</p>
@@ -75,11 +75,13 @@
     const d = Object.fromEntries(new FormData(form));
     const linhas = sacola.itens.map((i) => `• ${i.q}x ${i.n}${i.t ? " | Tam. " + i.t : ""} | Cód. DJ${i.id}${i.v ? "-" + i.v : ""} | ${brl(i.p * i.q)}`);
     const txt = `Olá, Dona Jojo Kids! Quero fazer este pedido:\n\n${linhas.join("\n")}\n\nSubtotal: ${brl(sacola.total())}\nNome: ${d.nome}\nCEP: ${d.cep}${d.obs ? "\nObs.: " + d.obs : ""}`;
-    const zap = (st.loja.whatsapp_pedidos || "").replace(/\D/g, "");
+    const zap = numeroZap();
     window.open(`https://wa.me/${zap}?text=${encodeURIComponent(txt)}`, "_blank", "noopener");
   }
 
   // -------------------------------------------------------------- dados
+  // número do WhatsApp com DDI 55 do Brasil
+  const numeroZap = () => { const d = (st.loja.whatsapp_pedidos || "").replace(/\D/g, ""); return d && d.length <= 11 ? "55" + d : d; };
   const destaque = () => st.loja.categoria_destaque || "vestidos";
   const filhas = (s) => [...st.cats.values()].filter((c) => c.pai === s && c.q > 0).sort((a, b) => b.q - a.q);
   const daCat = (s) => st.cat.produtos.filter((p) => p.c.includes(s));
@@ -316,7 +318,7 @@
     st.cat.categorias.forEach((c) => st.cats.set(c.s, c));
     // sacola: retira itens que saíram do catálogo
     sacola.itens = sacola.itens.filter((i) => st.porId.has(i.id)); sacola.salvar();
-    const zap = (st.loja.whatsapp_pedidos || "").replace(/\D/g, "");
+    const zap = numeroZap();
     if (zap) $("[data-contato]").innerHTML = `WhatsApp: <a href="https://wa.me/${zap}" style="color:var(--rosa);font-weight:800">${esc(st.loja.whatsapp_pedidos)}</a>`;
     menu();
     rota();
