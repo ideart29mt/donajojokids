@@ -20,27 +20,42 @@ PAGINA_INEXISTENTE = "sem-resultados-na-busca"
 UA = "Mozilla/5.0 (compatible; DonaJojoKids-Sync/1.0)"
 
 
+class FornecedorIndisponivel(RuntimeError):
+    """O site do fornecedor está bloqueando ou fora do ar: nada deve ser alterado."""
+
+
 class Fornecedor:
-    def __init__(self, workers: int = 4, pausa: float = 0.0):
+    def __init__(self, workers: int = 3, pausa: float = 0.25, limite_falhas: int = 25):
         self.s = requests.Session()
-        self.s.headers["User-Agent"] = UA
+        self.s.headers.update({"User-Agent": UA, "Accept-Language": "pt-BR,pt;q=0.9"})
         self.workers = workers
         self.pausa = pausa
+        self.falhas = 0
+        self.sucessos = 0
+        self.limite_falhas = limite_falhas
 
     def get(self, url: str) -> tuple[str, str]:
-        """Devolve (html, url_final). O site usa ISO-8859-1/Windows-1252."""
+        """Devolve (html, url_final). O site usa ISO-8859-1/Windows-1252.
+        Qualquer resposta que não seja 200 conta como falha (nunca como "produto removido")."""
+        if self.falhas >= self.limite_falhas and self.falhas > self.sucessos:
+            raise FornecedorIndisponivel("Fornecedor bloqueando ou fora do ar; execução interrompida sem alterar nada.")
         ultimo = None
-        for tentativa in range(4):
+        for tentativa in range(3):
             try:
-                r = self.s.get(url, timeout=40)
-                if r.status_code >= 500 or r.status_code == 429:
+                r = self.s.get(url, timeout=(10, 25))
+                if r.status_code != 200:
                     raise requests.HTTPError(f"HTTP {r.status_code}")
+                html = r.content.decode("cp1252", errors="replace")
+                if "dataLayer" not in html and PAGINA_INEXISTENTE not in r.url and "<loc>" not in html:
+                    raise requests.HTTPError("resposta sem conteúdo da loja (possível bloqueio)")
+                self.sucessos += 1
                 if self.pausa:
                     time.sleep(self.pausa)
-                return r.content.decode("cp1252", errors="replace"), r.url
+                return html, r.url
             except requests.RequestException as e:
                 ultimo = e
-                time.sleep(2 * (tentativa + 1))
+                time.sleep(3 * (tentativa + 1))
+        self.falhas += 1
         raise RuntimeError(f"Falha ao abrir {url}: {ultimo}")
 
     def mapa(self, func, itens):

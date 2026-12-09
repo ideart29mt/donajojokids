@@ -24,7 +24,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from fornecedor import BASE, Fornecedor, analisa_produto, datalayer, percorre_categoria  # noqa: E402
+from fornecedor import BASE, PAGINA_INEXISTENTE, Fornecedor, FornecedorIndisponivel, analisa_produto, datalayer, percorre_categoria  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 CONFIG = json.loads((RAIZ / "config.json").read_text(encoding="utf-8"))
@@ -70,7 +70,14 @@ def miniatura(url: str, tam: int = 180) -> str:
 def carrega_estado() -> dict:
     f = INTERNO / "catalogo.json"
     if f.exists():
-        return json.loads(f.read_text(encoding="utf-8"))
+        est = json.loads(f.read_text(encoding="utf-8"))
+        ps = est.get("produtos", {})
+        removidos = [p for p in ps.values() if p.get("removido")]
+        if ps and len(removidos) > 0.5 * len(ps):
+            print(f"Estado suspeito: {len(removidos)} de {len(ps)} marcados como removidos. Desfazendo a marcação.")
+            for p in removidos:
+                p.pop("removido", None)
+        return est
     return {"produtos": {}, "categorias_nivel1": [], "categorias": {}, "atualizado": None}
 
 
@@ -152,6 +159,8 @@ def modo_completo(forn: Fornecedor, est: dict, mud: Mudancas):
         try:
             html, final = forn.get(u)
             return u, html, final, None
+        except FornecedorIndisponivel:
+            raise
         except Exception as e:  # noqa: BLE001
             return u, None, None, str(e)
 
@@ -236,15 +245,19 @@ def modo_rapido(forn: Fornecedor, est: dict, mud: Mudancas):
         pid, u = item
         try:
             html, final = forn.get(u)
-            return pid, u, analisa_produto(u, html, final), None
+            return pid, u, analisa_produto(u, html, final), final, None
+        except FornecedorIndisponivel:
+            raise
         except Exception as e:  # noqa: BLE001
-            return pid, u, None, str(e)
+            return pid, u, None, None, str(e)
 
-    for pid, u, p, erro in forn.mapa(baixa, list(abrir.items())):
+    for pid, u, p, final, erro in forn.mapa(baixa, list(abrir.items())):
         if erro:
             continue  # tenta de novo na próxima execução
         antigo = produtos.get(pid)
         if p is None:
+            if PAGINA_INEXISTENTE not in (final or ""):
+                continue  # página diferente do esperado: não remove
             if antigo and not antigo.get("removido"):
                 antigo["removido"] = True
                 mud.add(pid, antigo["nome"], "saiu do fornecedor")
@@ -420,6 +433,7 @@ def main():
     forn = Fornecedor(workers=int(os.environ.get("WORKERS", CONFIG.get("acessos_simultaneos", 4))))
     est = carrega_estado()
     mud = Mudancas()
+    ativos_antes = sum(1 for p in est["produtos"].values() if not p.get("removido"))
     if modo == "publicar":
         if not est["produtos"]:
             raise SystemExit("Sem dados salvos para publicar; rode o modo completo.")
@@ -428,6 +442,9 @@ def main():
         modo_completo(forn, est, mud)
     else:
         modo_rapido(forn, est, mud)
+    ativos_depois = sum(1 for p in est["produtos"].values() if not p.get("removido"))
+    if modo != "publicar" and ativos_antes and ativos_depois < 0.9 * ativos_antes:
+        raise SystemExit(f"Trava de segurança: produtos ativos cairiam de {ativos_antes} para {ativos_depois}. Nada foi salvo.")
     if modo != "publicar":
         est["atualizado"] = agora()
         salva_estado(est)
